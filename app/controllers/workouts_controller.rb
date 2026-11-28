@@ -7,10 +7,7 @@ class WorkoutsController < ApplicationController
   end
 
   def create
-    workout = current_user.with_lock do
-      current_user.workouts.find_by(finished_at: nil) ||
-        current_user.workouts.create!(kind: params[:kind], started_at: Time.current)
-    end
+    workout = StartWorkout.new(user: current_user, kind: params[:kind]).call
     redirect_to workout_path(workout), status: :see_other
   rescue ActiveRecord::RecordInvalid
     redirect_to workouts_path, alert: "Escolha musculação ou corrida.", status: :see_other

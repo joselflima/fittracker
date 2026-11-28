@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_000000) do
   create_table "lab_results", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "indicator", null: false
@@ -63,6 +63,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
     t.index ["user_id"], name: "index_water_entries_on_user_id"
   end
 
+  create_table "weekly_workout_templates", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "weekday", null: false
+    t.json "exercise_names", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "weekday"], name: "index_weekly_workout_templates_on_user_id_and_weekday", unique: true
+  end
+
   create_table "workouts", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "kind", null: false
@@ -74,6 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
     t.datetime "updated_at", null: false
     t.datetime "paused_at"
     t.bigint "paused_duration_ms", default: 0, null: false
+    t.json "planned_exercises", default: [], null: false
     t.index ["user_id"], name: "index_workouts_on_user_id"
     t.index ["user_id"], name: "one_open_workout_per_user", unique: true, where: "finished_at IS NULL"
   end
@@ -82,5 +92,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_000001) do
   add_foreign_key "lifting_sets", "workouts"
   add_foreign_key "sleep_entries", "users"
   add_foreign_key "water_entries", "users"
+  add_foreign_key "weekly_workout_templates", "users"
   add_foreign_key "workouts", "users"
 end

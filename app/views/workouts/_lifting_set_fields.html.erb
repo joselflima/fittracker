@@ -1,0 +1,4 @@
+<div class="fields">
+  <label>Repetições<%= form.number_field :reps, min: 1, required: true, value: last_set&.reps %></label>
+  <label>Carga (kg)<%= form.number_field :weight, min: 0, step: "any", required: true, value: last_set&.weight %></label>
+</div>

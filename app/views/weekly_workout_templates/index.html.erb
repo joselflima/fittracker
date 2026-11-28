@@ -1,0 +1,24 @@
+<% content_for :title, "Rotina semanal" %>
+<header class="page-heading">
+  <%= link_to "Voltar para Treinos", workouts_path, class: "inline-link" %>
+  <h1>Rotina semanal<span>.</span></h1>
+</header>
+
+<ul class="weekly-routine cards two" aria-label="Fichas da semana">
+  <% WeeklyWorkoutTemplate::WEEKDAYS.each do |weekday, name| %>
+    <% template = @templates[weekday] %>
+    <li class="glass panel" data-weekday="<%= weekday %>">
+      <h2><%= name %></h2>
+      <% if template %>
+        <ol>
+          <% template.exercise_names.each do |exercise| %>
+            <li><%= exercise %></li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="muted">Treino livre</p>
+      <% end %>
+      <%= link_to(template ? "Editar ficha" : "Cadastrar ficha", edit_weekly_workout_template_path(weekday), class: "inline-link") %>
+    </li>
+  <% end %>
+</ul>

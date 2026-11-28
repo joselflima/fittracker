@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_many :water_entries, dependent: :destroy
   has_many :sleep_entries, dependent: :destroy
   has_many :workouts, dependent: :destroy
+  has_many :weekly_workout_templates, dependent: :destroy
   has_many :lab_results, dependent: :destroy
 
   normalizes :email, with: ->(value) { value.strip.downcase }

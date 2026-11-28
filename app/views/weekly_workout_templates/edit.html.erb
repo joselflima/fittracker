@@ -1,0 +1,29 @@
+<% content_for :title, @weekday_name %>
+<header class="page-heading">
+  <%= link_to "Voltar para Rotina semanal", weekly_workout_templates_path, class: "inline-link" %>
+  <h1><%= @weekday_name %><span>.</span></h1>
+</header>
+
+<section class="glass panel" aria-label="Ficha de musculação">
+  <%= form_with scope: :weekly_workout_template, url: weekly_workout_template_path(@weekday), method: :patch, class: "stack" do |form| %>
+    <% if @template&.errors&.any? %>
+      <div class="flash alert" role="alert" id="routine-errors">
+        <% @template.errors[:exercise_names].each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+      </div>
+    <% end %>
+    <label>
+      Exercícios
+      <%= form.text_area :exercises, value: @exercises, rows: 6, required: true,
+        aria: { describedby: @template&.errors&.any? ? "routine-instructions routine-errors" : "routine-instructions", invalid: @template&.errors&.any? } %>
+    </label>
+    <p class="muted" id="routine-instructions">Digite um exercício por linha, na ordem do treino.</p>
+    <div><%= form.submit "Salvar ficha", class: "primary" %></div>
+  <% end %>
+
+  <% if @template&.persisted? %>
+    <%= button_to "Remover ficha", weekly_workout_template_path(@weekday), method: :delete,
+      form: { data: { turbo_confirm: "Remover a ficha de #{@weekday_name.downcase}?" } } %>
+  <% end %>
+</section>

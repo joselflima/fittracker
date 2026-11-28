@@ -1,0 +1,15 @@
+<dialog class="glass panel lifting-set-dialog" aria-labelledby="lifting-set-dialog-title"
+  data-lifting-set-dialog-target="dialog" data-action="close->lifting-set-dialog#restoreFocus">
+  <h2 id="lifting-set-dialog-title" data-lifting-set-dialog-target="title">Adicionar série</h2>
+  <%= form_with scope: :lifting_set, url: workout_lifting_sets_path(workout), class: "stack", data: { lifting_set_dialog_target: "form" } do |form| %>
+    <label data-lifting-set-dialog-target="exerciseField">
+      Exercício
+      <%= form.text_field :exercise, required: true, maxlength: 100, data: { lifting_set_dialog_target: "exercise" } %>
+    </label>
+    <%= render "lifting_set_fields", form: form, last_set: nil %>
+    <div class="workout-actions">
+      <%= form.submit "Salvar série", class: "primary" %>
+      <%= button_tag "Cancelar", type: :button, data: { action: "lifting-set-dialog#close" } %>
+    </div>
+  <% end %>
+</dialog>

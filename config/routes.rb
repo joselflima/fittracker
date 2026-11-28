@@ -12,6 +12,8 @@ Rails.application.routes.draw do
     patch :resume, on: :member
     resources :lifting_sets, only: :create
   end
+  resources :weekly_workout_templates, path: "rotina-semanal", only: %i[index edit update destroy],
+    param: :weekday, constraints: { weekday: /[0-6]/ }
   get "evolucao", to: "dashboard#show", as: :dashboard
   resources :lab_results, only: %i[index create], path: "exames"
 end
