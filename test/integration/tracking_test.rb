@@ -137,4 +137,15 @@ class TrackingTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_nil workout.reload.finished_at
   end
+
+  test "shows 450 minutes of sleep as 7h 30min" do
+    freeze_time
+    login
+    @user.sleep_entries.create!(day: Date.current, minutes: 450)
+
+    get root_path
+
+    assert_response :success
+    assert_select "#sleep-total", text: "7h 30min"
+  end
 end

@@ -46,21 +46,9 @@ class Workout < ApplicationRecord
     (run_duration / distance_km).round if run_duration && distance_km&.positive?
   end
 
-  def finish!(inputs)
-    with_lock do
-      return if finished_at?
-      self.finished_at = Time.current
-      record_pause_until(finished_at) if paused?
-      if running?
-        self.distance_km = inputs[:distance_km]
-        manual = inputs.values_at(:run_minutes, :run_seconds).any?(&:present?)
-        self.run_duration = manual ? duration_from(inputs) : elapsed_seconds
-      elsif lifting_sets.empty?
-        errors.add(:base, "Adicione uma série antes de finalizar.")
-        raise ActiveRecord::RecordInvalid, self
-      end
-      save!
-    end
+  def mark_finished(at:)
+    self.finished_at = at
+    record_pause_until(at) if paused?
   end
 
   private
@@ -68,10 +56,5 @@ class Workout < ApplicationRecord
   def record_pause_until(time)
     self.paused_duration_ms += [ ((time - paused_at) * 1000).round, 0 ].max
     self.paused_at = nil
-  end
-
-  def duration_from(inputs)
-    minutes, seconds = inputs.values_at(:run_minutes, :run_seconds).map { |part| Integer(part.presence || 0, exception: false) }
-    minutes * 60 + seconds if minutes && minutes >= 0 && seconds&.between?(0, 59)
   end
 end

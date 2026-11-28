@@ -17,7 +17,8 @@ class WorkoutsController < ApplicationController
   end
 
   def finish
-    @workout.finish!(params.permit(:distance_km, :run_minutes, :run_seconds).to_h)
+    attributes = params.permit(:distance_km, :run_minutes, :run_seconds).to_h
+    FinishWorkout.new(@workout, attributes).call
     redirect_to workout_path(@workout), notice: "Treino finalizado.", status: :see_other
   rescue ActiveRecord::RecordInvalid
     flash.now[:alert] = @workout.running? ? "Confira a distância e o tempo de corrida." : "Adicione uma série antes de finalizar."
