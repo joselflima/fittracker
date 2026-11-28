@@ -9,6 +9,9 @@ module ApplicationHelper
     water: "M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13z",
     sleep: "M20 15a8 8 0 0 1-11-11 9 9 0 1 0 11 11z",
     clock: "M12 4a8 8 0 1 0 .1 0M12 8v5l3 2",
+    calendar: "M8 3v4m8-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+    chevron_left: "m15 5-7 7 7 7",
+    plus: "M12 5v14M5 12h14",
     exit: "M10 4H4v16h6m4-13 5 5-5 5m-5-5h10"
   }.freeze
 

@@ -25,8 +25,11 @@
     <section class="glass panel workout-exercise">
       <h2><%= name %></h2>
       <% if use_dialog %>
-        <%= button_tag "Adicionar série", type: :button, aria: { haspopup: "dialog", label: "Adicionar série de #{name}" },
-          data: { action: "lifting-set-dialog#open", exercise: name } %>
+        <%= button_tag type: :button, class: "set-action",
+          aria: { haspopup: "dialog", controls: "lifting-set-dialog", label: "Adicionar série de #{name}" },
+          data: { action: "lifting-set-dialog#open", exercise: name } do %>
+          <%= icon(:plus) %><span>Adicionar série</span>
+        <% end %>
       <% end %>
       <% if group.any? %>
         <table>
@@ -44,11 +47,13 @@
   <% end %>
 
   <% if open %>
-    <div class="workout-actions">
+    <div class="workout-actions<%= " workout-plan-actions" if use_dialog %>">
       <% if use_dialog %>
-        <%= button_tag "Adicionar exercício extra", type: :button, aria: { haspopup: "dialog" }, data: { action: "lifting-set-dialog#open" } %>
+        <%= button_tag type: :button, aria: { haspopup: "dialog", controls: "lifting-set-dialog" }, data: { action: "lifting-set-dialog#open" } do %>
+          <%= icon(:plus) %><span>Adicionar exercício extra</span>
+        <% end %>
       <% end %>
-      <%= button_to "Finalizar treino", finish_workout_path(workout), method: :patch, disabled: sets.empty? %>
+      <%= button_to "Finalizar treino", finish_workout_path(workout), method: :patch, disabled: sets.empty?, class: ("primary" if use_dialog) %>
     </div>
   <% end %>
   <%= render "lifting_set_dialog", workout: workout if use_dialog %>

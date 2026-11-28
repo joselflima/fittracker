@@ -1,4 +1,4 @@
-<section id="<%= dom_id(workout, :timer) %>" class="glass panel timer">
+<section id="<%= dom_id(workout, :timer) %>" class="glass panel timer<%= " timer-compact" if workout.planned_exercises.any? %>">
   <div class="card-title"><%= icon(:clock) %><h2>Tempo de sessão</h2></div>
   <p class="eyebrow" role="status"><%= workout_status(workout) %></p>
   <% if workout.finished_at? || workout.paused? %>

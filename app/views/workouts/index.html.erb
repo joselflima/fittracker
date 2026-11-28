@@ -1,7 +1,7 @@
 <% content_for :title, "Treinos" %>
 <header class="page-heading">
   <h1>Treinos<span>.</span></h1>
-  <p><%= link_to "Rotina semanal", weekly_workout_templates_path, class: "inline-link" %></p>
+  <%= render "navigation", active: :sessions %>
 </header>
 <% if @active %>
   <div class="glass panel"><p class="eyebrow"><i></i> <%= workout_status(@active) %></p><h2><%= workout_name(@active) %></h2><%= link_to "Abrir treino", workout_path(@active), class: "primary" %></div>

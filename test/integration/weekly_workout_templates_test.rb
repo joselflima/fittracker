@@ -11,11 +11,17 @@ class WeeklyWorkoutTemplatesTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
 
     login
-    get workouts_path
-    assert_select "a[href='/rotina-semanal']", text: "Rotina semanal"
-    get "/rotina-semanal"
-    assert_select ".weekly-routine h2", text: /-feira|Sábado|Domingo/, count: 7
-    assert_select "a[href='/rotina-semanal/2/edit']", text: "Cadastrar ficha"
+    travel_to Time.zone.local(2026, 12, 1, 9) do
+      get workouts_path
+      assert_select "nav[aria-label='Seções de Treinos'] a[href='/workouts'][aria-current='page']", text: "Sessões"
+      assert_select "a[href='/rotina-semanal']", text: "Rotina semanal"
+      get "/rotina-semanal"
+      assert_select "nav[aria-label='Seções de Treinos'] a[href='/rotina-semanal'][aria-current='page']"
+      assert_select ".weekly-routine h2", text: /-feira|Sábado|Domingo/, count: 7
+      assert_select ".weekly-routine [aria-current='date']", count: 1
+      assert_select ".weekly-routine [data-weekday='2'][aria-current='date']", text: /Terça-feira.*Hoje/m
+      assert_select "a[href='/rotina-semanal/2/edit'][aria-label='Cadastrar ficha de terça-feira']", text: "Cadastrar ficha"
+    end
   end
 
   test "saves, edits and removes a weekly routine independently for each user" do
@@ -30,7 +36,9 @@ class WeeklyWorkoutTemplatesTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Remada"
 
     get "/rotina-semanal/2/edit"
-    assert_select "textarea", text: /Supino reto\nAgachamento/
+    assert_select "textarea[aria-describedby='routine-instructions']", text: /Supino reto\nAgachamento/
+    assert_select "button[form='weekly-routine-form'][type='submit']", text: "Salvar ficha"
+    assert_select "form[data-turbo-confirm] button", text: "Remover ficha"
     save_routine(2, "Levantamento terra")
     assert_equal [ "Levantamento terra" ], @user.weekly_workout_templates.sole.exercise_names
     delete "/rotina-semanal/2"
@@ -81,7 +89,13 @@ class WeeklyWorkoutTemplatesTest < ActionDispatch::IntegrationTest
       end
       assert_select ".workout-exercise h2 + button", text: "Adicionar série", count: 2
       assert_select "dialog form[action=?]", workout_lifting_sets_path(workout)
-      assert_select "button[disabled]", text: "Finalizar treino"
+      assert_select "dialog[aria-labelledby='lifting-set-dialog-action lifting-set-dialog-title']"
+      assert_select "dialog .lifting-set-dialog-actions > button[type='submit'].primary", text: "Salvar série"
+      assert_select "dialog .lifting-set-dialog-actions > button[type='button']", text: "Cancelar"
+      assert_select "button.primary[disabled]", text: "Finalizar treino"
+      assert_select ".timer-compact .digits"
+      patch pause_workout_path(workout), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      assert_select "turbo-stream[action='replace'] .timer-compact", text: /Pausado/
       patch finish_workout_path(workout)
       assert_response :unprocessable_entity
       delete workout_path(workout)

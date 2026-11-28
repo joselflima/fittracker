@@ -8,7 +8,7 @@ export default class extends Controller {
     const exercise = this.trigger.dataset.exercise
 
     this.formTarget.reset()
-    this.titleTarget.textContent = exercise || "Adicionar exercício extra"
+    this.titleTarget.textContent = exercise || "Exercício extra"
     this.exerciseFieldTarget.hidden = Boolean(exercise)
     this.exerciseTarget.value = exercise || ""
 
