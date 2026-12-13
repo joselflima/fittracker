@@ -19,5 +19,6 @@ fi
 # Stage the exact tested tree. No SSH credentials or runtime secrets enter the build context.
 git --git-dir=source.git archive "$revision" | docker build --tag "fittracker:$revision" -
 export APP_REVISION="$revision"
+docker compose -f compose.production.yaml run --rm --no-deps web --environment production db migrate
 docker compose -f compose.production.yaml up --detach --wait --wait-timeout 150
 echo "$revision" > deployed-revision

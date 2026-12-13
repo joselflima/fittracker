@@ -4,10 +4,9 @@ services:
     image: fittracker:${APP_REVISION:?Informe a revisão da aplicação}
     restart: unless-stopped
     environment:
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Defina o segredo Rails na VPS}
-      APP_HOST: fittracker.srv1625057.hstgr.cloud
+      SESSION_SECRET: ${SESSION_SECRET:?Defina o segredo Loco na VPS}
     volumes:
-      - storage:/rails/storage
+      - loco_storage:/data
     networks:
       - traefik
     healthcheck:
@@ -31,7 +30,7 @@ services:
       traefik.http.middlewares.fittracker-https.redirectscheme.permanent: "true"
       traefik.http.services.fittracker.loadbalancer.server.port: "3000"
 volumes:
-  storage:
+  loco_storage:
 networks:
   traefik:
     external: true

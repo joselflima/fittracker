@@ -1,8 +1,0 @@
-<nav class="subnav workout-subnav" aria-label="Seções de Treinos">
-  <%= link_to workouts_path, aria: { current: (active == :sessions ? "page" : nil) } do %>
-    <%= icon(:workouts) %><span>Sessões</span>
-  <% end %>
-  <%= link_to weekly_workout_templates_path, aria: { current: (active == :routine ? "page" : nil) } do %>
-    <%= icon(:calendar) %><span>Rotina semanal</span>
-  <% end %>
-</nav>

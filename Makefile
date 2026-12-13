@@ -1,19 +1,10 @@
-# Docker Desktop on macOS may install its credential helper outside the shell PATH.
-ifneq ($(wildcard /Applications/Docker.app/Contents/Resources/bin/docker-credential-desktop),)
-export PATH := $(PATH):/Applications/Docker.app/Contents/Resources/bin
-endif
-
 .DEFAULT_GOAL := help
-.PHONY: help up down logs ps test lint check user
+.PHONY: help up down logs ps test lint build check user browser
 help:
-	@echo "make up      Construir e iniciar o app local"
-	@echo "make down    Parar o app e preservar os dados"
-	@echo "make ps      Ver estado dos contêineres"
-	@echo "make logs    Acompanhar logs da aplicação"
-	@echo "make test    Executar a suíte Rails no Docker"
-	@echo "make lint    Executar o RuboCop no Docker"
-	@echo "make check   Executar testes e lint"
-	@echo "make user    Criar uma conta local"
+	@echo "make check    Executar lint, testes, build e testes de API"
+	@echo "make browser  Verificar a interface com Playwright"
+	@echo "make up       Construir e iniciar a aplicação no Docker"
+	@echo "make user     Criar uma conta no contêiner local"
 up:
 	docker compose up --build -d
 down:
@@ -23,9 +14,16 @@ ps:
 logs:
 	docker compose logs -f web
 test:
-	docker compose run --build --rm --no-deps -e RAILS_ENV=test web sh -ec "bin/rails db:prepare && bin/rails test"
+	cargo test --locked
 lint:
-	docker compose run --build --rm --no-deps web bin/rubocop
-check: test lint
+	cargo fmt --all --check
+	cargo clippy --locked --all-targets -- -D warnings
+build:
+	cargo build --locked
+	pnpm --dir frontend build
+check: lint test build
+	./script/check-app
+browser: build
+	./script/check-app --browser
 user:
-	docker compose exec web bin/rails fittracker:user
+	docker compose exec web /usr/app/fittracker-cli --environment production task create_user

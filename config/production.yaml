@@ -1,0 +1,35 @@
+logger:
+  enable: true
+  level: info
+  format: compact
+server:
+  port: <%= get_env(name="PORT", default="3000") %>
+  binding: "0.0.0.0"
+  host: "https://fittracker.srv1625057.hstgr.cloud"
+  middlewares:
+    fallback:
+      enable: false
+    spa:
+      enable: true
+      must_exist: true
+      uri: "/"
+      path: "frontend/dist"
+workers:
+  mode: BackgroundAsync
+database:
+  uri: '<%= get_env(name="DATABASE_URL", default="sqlite:///data/fittracker.sqlite3?mode=rwc") %>'
+  enable_logging: false
+  connect_timeout: 5000
+  idle_timeout: 5000
+  min_connections: 1
+  max_connections: 1
+  auto_migrate: <%= get_env(name="DB_AUTO_MIGRATE", default="false") %>
+auth:
+  session:
+    secret: '<%= get_env(name="SESSION_SECRET") %>'
+    cookie_name: fittracker_session
+    secure: <%= get_env(name="SESSION_SECURE", default="true") %>
+    store: database
+    ttl: 86400
+settings:
+  allowed_origins: '<%= get_env(name="APP_ORIGIN", default="https://fittracker.srv1625057.hstgr.cloud") %>'

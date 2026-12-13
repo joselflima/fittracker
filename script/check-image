@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+docker run --rm --entrypoint /bin/sh \
+  -e SESSION_SECRET=fittracker-smoke-test-session-secret-0000 \
+  "${1:-fittracker:ci}" -ec '
+    ./fittracker-cli --environment production db migrate
+    ./fittracker-cli --environment production start &
+    app=$!
+    trap "kill $app 2>/dev/null || true" EXIT
+    curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/up
+    curl -fsS http://127.0.0.1:3000/perfil | grep -q "FitTracker"
+    curl -fsS http://127.0.0.1:3000/manifest.webmanifest | grep -q "192x192"
+    test "$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/api/today)" = 401
+  '

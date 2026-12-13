@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+workdir=$(mktemp -d)
+server_pid=
+cleanup() {
+  if [[ -n "$server_pid" ]]; then
+    kill "$server_pid" 2>/dev/null || true
+    wait "$server_pid" 2>/dev/null || true
+  fi
+  rm -rf -- "$workdir"
+}
+trap cleanup EXIT
+
+export PORT="${FITTRACKER_TEST_PORT:-5151}"
+export APP_ORIGIN="http://localhost:$PORT"
+export FITTRACKER_TEST_URL="$APP_ORIGIN"
+export DATABASE_URL="sqlite://$workdir/fittracker.sqlite3?mode=rwc"
+cli=${FITTRACKER_CLI:-target/debug/fittracker-cli}
+
+sqlite3 "$workdir/rails.sqlite3" < tests/legacy.sql
+"$cli" --environment test db migrate
+"$cli" --environment test task import_rails "source:$workdir/rails.sqlite3"
+if "$cli" --environment test task import_rails "source:$workdir/rails.sqlite3"; then
+  echo "Import unexpectedly accepted a populated database" >&2
+  exit 1
+fi
+[[ $(sqlite3 "$workdir/fittracker.sqlite3" 'SELECT count(*) FROM users') == 2 ]]
+[[ $(sqlite3 "$workdir/fittracker.sqlite3" 'SELECT paused_at FROM workouts WHERE id=25') == 2026-11-24T12:55:00.123456Z ]]
+[[ $(sqlite3 "$workdir/fittracker.sqlite3" 'SELECT weight FROM lifting_sets WHERE id=30') == 27.125 ]]
+
+sqlite3 "$workdir/rails.sqlite3" ".backup $workdir/old-rails.sqlite3"
+sqlite3 "$workdir/old-rails.sqlite3" '
+  DROP TABLE weekly_workout_templates;
+  ALTER TABLE users DROP COLUMN display_name;
+  ALTER TABLE users DROP COLUMN birth_date;
+  ALTER TABLE users DROP COLUMN weight_kg;
+  ALTER TABLE users DROP COLUMN height_cm;
+  ALTER TABLE workouts DROP COLUMN paused_at;
+  ALTER TABLE workouts DROP COLUMN paused_duration_ms;
+  ALTER TABLE workouts DROP COLUMN planned_exercises;
+'
+DATABASE_URL="sqlite://$workdir/old-import.sqlite3?mode=rwc" "$cli" --environment test db migrate
+DATABASE_URL="sqlite://$workdir/old-import.sqlite3?mode=rwc" "$cli" --environment test task import_rails "source:$workdir/old-rails.sqlite3"
+[[ $(sqlite3 "$workdir/old-import.sqlite3" 'SELECT count(*) FROM users WHERE weight_kg IS NULL') == 2 ]]
+[[ $(sqlite3 "$workdir/old-import.sqlite3" 'SELECT paused_duration_ms FROM workouts WHERE id=25') == 0 ]]
+[[ $(sqlite3 "$workdir/old-import.sqlite3" 'SELECT planned_exercises FROM workouts WHERE id=25') == '[]' ]]
+
+sqlite3 "$workdir/rails.sqlite3" "UPDATE lab_results SET created_at='invalid' WHERE id=40"
+DATABASE_URL="sqlite://$workdir/rejected.sqlite3?mode=rwc" "$cli" --environment test db migrate
+if DATABASE_URL="sqlite://$workdir/rejected.sqlite3?mode=rwc" "$cli" --environment test task import_rails "source:$workdir/rails.sqlite3"; then
+  echo "Import unexpectedly accepted an invalid timestamp" >&2
+  exit 1
+fi
+[[ $(sqlite3 "$workdir/rejected.sqlite3" 'SELECT count(*) FROM users') == 0 ]]
+
+"$cli" --environment test start > "$workdir/server.log" 2>&1 &
+server_pid=$!
+if ! curl --retry 15 --retry-connrefused --retry-delay 1 -fsS "$APP_ORIGIN/up"; then
+  cat "$workdir/server.log" >&2
+  exit 1
+fi
+if ! node --test tests/behavior.mjs; then
+  cat "$workdir/server.log" >&2
+  exit 1
+fi
+if [[ ${1:-} == --browser ]]; then
+  pnpm --dir frontend exec playwright test
+fi

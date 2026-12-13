@@ -1,0 +1,35 @@
+logger:
+  enable: true
+  level: info
+  format: compact
+server:
+  port: <%= get_env(name="PORT", default="5150") %>
+  binding: "127.0.0.1"
+  host: "http://localhost:5150"
+  middlewares:
+    fallback:
+      enable: false
+    spa:
+      enable: true
+      must_exist: false
+      uri: "/"
+      path: "frontend/dist"
+workers:
+  mode: BackgroundAsync
+database:
+  uri: '<%= get_env(name="DATABASE_URL", default="sqlite://fittracker_test.sqlite3?mode=rwc") %>'
+  enable_logging: false
+  connect_timeout: 5000
+  idle_timeout: 5000
+  min_connections: 1
+  max_connections: 1
+  auto_migrate: true
+auth:
+  session:
+    secret: '<%= get_env(name="SESSION_SECRET", default="fittracker-local-session-secret-000000") %>'
+    cookie_name: fittracker_session
+    secure: false
+    store: database
+    ttl: 86400
+settings:
+  allowed_origins: '<%= get_env(name="APP_ORIGIN", default="http://localhost:5150,http://localhost:5173") %>'

@@ -3,14 +3,15 @@ services:
   web:
     build:
       context: .
-      target: development
+      target: production
     ports:
       - "127.0.0.1:${FITTRACKER_PORT:-3100}:3000"
     volumes:
-      - .:/rails
-      - storage:/rails/storage
+      - loco_storage:/data
     environment:
-      PIDFILE: /tmp/fittracker.pid
-    command: ["sh", "-ec", "bin/rails db:prepare && exec bin/rails server -b 0.0.0.0"]
+      SESSION_SECRET: dev-container-only-session-secret-fittracker
+      APP_ORIGIN: http://localhost:${FITTRACKER_PORT:-3100},http://127.0.0.1:${FITTRACKER_PORT:-3100}
+      SESSION_SECURE: "false"
+      DB_AUTO_MIGRATE: "true"
 volumes:
-  storage:
+  loco_storage:
