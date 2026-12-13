@@ -48,7 +48,7 @@ A tarefa importa também a primeira versão do esquema Rails, anterior às medid
 
 ## Primeira implantação na VPS
 
-O Compose usa um volume novo, `fittracker_loco_storage`, e o Traefik existente em `shared_net`. O serviço mantém `https://fittracker.srv1625057.hstgr.cloud` e `/up`. A variável de repositório `FITTRACKER_LOCO_DEPLOY_ENABLED` habilita o job SSH após a primeira implantação.
+O Compose usa um volume novo, `fittracker_loco_storage`, e o Traefik existente em `shared_net`. O serviço mantém `https://fittracker.srv1625057.hstgr.cloud` e `/up`. A cada push na `main`, o GitHub Actions valida a revisão e aciona o deploy por SSH.
 
 1. Antes da janela de manutenção, valide a importação com uma cópia consistente. Na VPS, em `/docker/fittracker`, guarde o Compose Rails como `compose.rails.yaml`, o arquivo `.env` com acesso restrito e a revisão que consta em `deployed-revision`. Construa a imagem `fittracker:<SHA>` da revisão Loco validada.
 2. Instale o novo `compose.production.yaml` ao lado da versão Rails. Acrescente `SESSION_SECRET` ao `.env` com um segredo aleatório de pelo menos 32 caracteres. Preserve o segredo do Rails para reversão.
@@ -62,6 +62,6 @@ O Compose usa um volume novo, `fittracker_loco_storage`, e o Traefik existente e
    curl -fsS https://fittracker.srv1625057.hstgr.cloud/up
    ```
 
-5. Verifique o login com uma conta existente, o histórico e o manifesto PWA. Registre o SHA Loco em `deployed-revision`, instale o `script/deploy` em `/usr/local/sbin/fittracker-deploy` e habilite a variável do GitHub Actions. Para criar uma conta de produção, use `docker compose -f compose.production.yaml exec web /usr/app/fittracker-cli --environment production task create_user` com a revisão exportada.
+5. Verifique o login com uma conta existente, o histórico e o manifesto PWA. Registre o SHA Loco em `deployed-revision`, instale o `script/deploy` em `/usr/local/sbin/fittracker-deploy`. Para criar uma conta de produção, use `docker compose -f compose.production.yaml exec web /usr/app/fittracker-cli --environment production task create_user` com a revisão exportada.
 
-Para reverter, desabilite primeiro o job de implantação, pare o serviço Loco, exporte o SHA Rails salvo e rode `docker compose -f compose.rails.yaml up -d --wait`. Mantenha ambos os volumes. Se o Loco já recebeu novos registros, reconcilie essas escritas antes da reversão.
+Para reverter, desabilite primeiro o workflow FitTracker em GitHub Actions, pare o serviço Loco, exporte o SHA Rails salvo e rode `docker compose -f compose.rails.yaml up -d --wait`. Mantenha ambos os volumes. Se o Loco já recebeu novos registros, reconcilie essas escritas antes da reversão.
